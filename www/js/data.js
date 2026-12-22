@@ -16,7 +16,7 @@ window.SALON = {
 
   facebook: "https://www.facebook.com/profile.php?id=100075834146679",
   messenger: "https://m.me/100075834146679",
-  instagram: "",                 // lien Instagram, ex. https://instagram.com/nom_du_compte
+  instagram: "https://www.instagram.com/nathybeautyhair01",                 // lien Instagram, ex. https://instagram.com/nom_du_compte
   facebookFollowers: "1,3 K",
 
   // Renseignez ces champs pour les afficher dans l'appli (laissés vides = masqués)
