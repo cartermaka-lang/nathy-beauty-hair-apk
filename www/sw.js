@@ -1,5 +1,5 @@
 /* Service worker : fonctionnement hors-ligne de l'application */
-const CACHE = "nathy-v1";
+const CACHE = "nathy-v2";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./css/style.css", "./js/data.js", "./js/app.js",
