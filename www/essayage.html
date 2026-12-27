@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Essayer une coiffure</title>
+<style>
+body{margin:0;background:#0A0A0B;color:#eee;font-family:sans-serif;padding:env(safe-area-inset-top) 12px 24px;text-align:center}
+a{color:#D9A441}
+canvas{width:100%;max-width:420px;aspect-ratio:3/4;background:#222;border-radius:12px;touch-action:none}
+.b{display:inline-block;margin:4px;padding:10px 14px;border:1px solid #D9A441;border-radius:20px;color:#D9A441;background:none;font-size:14px}
+label input[type=file]{display:none}
+#list{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-height:320px;overflow:auto}
+figure{margin:0;width:88px;font-size:11px}
+#list img{width:88px;height:88px;object-fit:contain;background:#777;border-radius:8px}
+input[type=range]{width:60%}
+</style>
+</head>
+<body>
+<p><a href="index.html">‹ Retour</a></p>
+<h3>Essayer une coiffure</h3>
+<label class="b">Prendre un selfie<input type="file" id="cam" accept="image/*" capture="user"></label>
+<label class="b">Choisir une photo<input type="file" id="gal" accept="image/*"></label><br>
+<canvas id="c" width="900" height="1200"></canvas>
+<p>Glissez la coiffure avec le doigt.</p>
+<p>Taille <input type="range" id="s" min="20" max="250" value="80"></p>
+<p>Largeur <input type="range" id="w" min="60" max="140" value="100"></p>
+<p>Rotation <input type="range" id="r" min="-45" max="45" value="0"></p>
+<div id="list"></div>
+<label class="b">Ajouter ma coiffure (PNG transparent)<input type="file" id="add" accept="image/png,image/webp"></label>
+<p><small>Votre photo reste sur ce téléphone.</small></p>
+<script>
+const MODELES = [["tissage.png", "Tissage"], ["lissage.png", "Lissage"], ["tresse-collee.png", "Tresse collee"], ["style-01.webp", "Chignon bouclé tressé"], ["style-02.webp", "Couronne de grosses tresses"], ["style-03.webp", "Chignon haut tressé"], ["style-04.webp", "Deux longues nattes"], ["style-05.webp", "Body wave noir"], ["style-06.webp", "Puff haut avec baby hair"], ["style-07.webp", "Boucles brunes"], ["style-08.webp", "Boucles ombré miel"], ["style-09.webp", "Tresses bohèmes fines"], ["style-10.webp", "Queue haute bouclée"], ["style-11.webp", "Boucles longues noires"], ["style-12.webp", "Deux macarons ondulés"], ["style-13.webp", "Demi chignon ondulé"], ["style-14.webp", "Chignon de locks"], ["style-15.webp", "Deux nattes africaines"], ["style-16.webp", "Ondulé glamour"], ["style-17.webp", "Deux tresses fines"], ["style-18.webp", "Tresses multicolores"], ["style-19.webp", "Tresses collées longues"], ["style-20.webp", "Tresses perlées"], ["style-21.webp", "Queue haute blonde"], ["style-22.webp", "Demi queue en tresses"], ["style-23.webp", "Queue basse lisse"], ["style-24.webp", "Locks bohèmes"], ["style-25.webp", "Ondulé mèches blondes"], ["style-26.webp", "Ombré blond et brun"], ["style-27.webp", "Brun mèches roses"], ["style-28.webp", "Coupe courte bouclée"], ["style-29.webp", "Carré lisse"], ["style-30.webp", "Demi chignon bouclé"], ["style-31.webp", "Bouclé volumineux"], ["style-32.webp", "Ondulé rétro"], ["style-33.webp", "Baby hair"], ["style-34.webp", "Brushing noir en dégradé"], ["style-35.webp", "Ondulé crêpé"], ["style-36.webp", "Deux puffs"], ["style-37.webp", "Longues boucles sur le côté"], ["style-38.webp", "Carré ondulé"], ["style-39.webp", "Carré bouclé avec bandeau"], ["style-40.webp", "Carré lisse asymétrique"], ["style-41.webp", "Box braids bouclées"], ["style-42.webp", "Tresses bohèmes longues"], ["style-43.webp", "Tresses turquoise"], ["style-44.webp", "Afro bouclé miel"], ["style-45.webp", "Ondulé raie au milieu"], ["style-46.webp", "Boucles châtain"], ["style-47.webp", "Tresses collées et chignon bas"], ["style-48.webp", "Tresses brunes"], ["style-49.webp", "Boucles bohèmes miel"], ["style-50.webp", "Chignon locks et mèches"], ["style-51.webp", "Chignon locks bouclé"], ["style-52.webp", "Carré de locks"]];
+const $ = id => document.getElementById(id);
+const c = $("c"), g = c.getContext("2d");
+let photo, hair, x = 450, y = 450, last;
+function draw(){
+  g.clearRect(0,0,c.width,c.height);
+  if (photo) {
+    const k = Math.max(c.width/photo.width, c.height/photo.height);
+    g.drawImage(photo, (c.width-photo.width*k)/2, (c.height-photo.height*k)/2, photo.width*k, photo.height*k);
+  }
+  if (hair) {
+    const h = c.width*$("s").value/100, w = h*$("w").value/100, H = h*hair.height/hair.width;
+    g.save(); g.translate(x,y); g.rotate($("r").value*Math.PI/180);
+    g.drawImage(hair, -w/2, -H/2, w, H); g.restore();
+  }
+}
+function load(src, done){ const i = new Image(); i.onload = () => { done(i); draw(); }; i.src = src; }
+function vignette(src, nom){
+  const f = document.createElement("figure"), i = document.createElement("img"), l = document.createElement("figcaption");
+  i.src = src; i.alt = nom; i.loading = "lazy"; l.textContent = nom;
+  f.onclick = () => load(src, m => hair = m);
+  f.append(i, l); $("list").appendChild(f);
+}
+MODELES.forEach(([fichier, nom]) => vignette("img/perruques/"+fichier, nom));
+["cam","gal"].forEach(id => $(id).onchange = e => {
+  const f = e.target.files[0]; if (f) load(URL.createObjectURL(f), i => photo = i);
+});
+$("add").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const u = URL.createObjectURL(f); vignette(u, "Ma coiffure"); load(u, m => hair = m);
+};
+["s","w","r"].forEach(id => $(id).oninput = draw);
+c.onpointerdown = e => { last = e; c.setPointerCapture(e.pointerId); };
+c.onpointermove = e => {
+  if (!last) return;
+  const k = c.width/c.clientWidth;
+  x += (e.clientX-last.clientX)*k; y += (e.clientY-last.clientY)*k; last = e; draw();
+};
+c.onpointerup = c.onpointercancel = () => last = null;
+load("img/perruques/tissage.png", m => hair = m);
+</script>
+</body>
+</html>
