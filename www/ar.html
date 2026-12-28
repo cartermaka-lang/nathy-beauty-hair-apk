@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Essayage en direct</title>
+<style>
+body{margin:0;background:#0A0A0B;color:#eee;font-family:sans-serif;text-align:center;padding:env(safe-area-inset-top) 12px 24px}
+a{color:#D9A441}
+canvas{width:100%;max-width:420px;border-radius:12px;background:#222}
+button{margin:4px;padding:10px 14px;border:1px solid #D9A441;border-radius:20px;color:#D9A441;background:none}
+</style>
+</head>
+<body>
+<p><a href="essayage.html">‹ Retour</a></p>
+<h3>Essayage en direct</h3>
+<p id="msg">Chargement…</p>
+<canvas id="c"></canvas>
+<div id="list"></div>
+<script type="module">
+import { API_TOKEN, LENS_GROUP_ID } from "./js/snap-config.js";
+const msg = document.getElementById("msg");
+async function start(){
+  if (!API_TOKEN || !LENS_GROUP_ID) { msg.textContent = "L’essayage en direct n’est pas encore configuré."; return; }
+  const { bootstrapCameraKit, createMediaStreamSource, Transform2D } = await import("./js/camera-kit.bundle.js");
+  const kit = await bootstrapCameraKit({ apiToken: API_TOKEN });
+  const session = await kit.createSession({ liveRenderTarget: document.getElementById("c") });
+  const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+  const source = createMediaStreamSource(stream, { cameraType: "user" });
+  await session.setSource(source);
+  source.setTransform(Transform2D.MirrorX);
+  await session.play();
+  const { lenses } = await kit.lensRepository.loadLensGroups([LENS_GROUP_ID]);
+  lenses.forEach(lens => {
+    const b = document.createElement("button");
+    b.textContent = lens.name;
+    b.onclick = () => session.applyLens(lens);
+    document.getElementById("list").appendChild(b);
+  });
+  if (lenses.length) await session.applyLens(lenses[0]);
+  msg.textContent = lenses.length ? "Choisissez une coiffure." : "Aucune Lens dans ce groupe.";
+}
+start().catch(e => { console.error(e); msg.textContent = "Impossible de démarrer : " + e.message; });
+</script>
+</body>
+</html>
